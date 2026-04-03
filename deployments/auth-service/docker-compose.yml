@@ -1,0 +1,81 @@
+services:
+  auth-service:
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile
+    container_name: auth-service
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../../:/app
+    env_file:
+      - ../../.env
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+    networks:
+      - auth-network
+
+  postgres:
+    image: postgres:16
+    container_name: auth-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: authdb
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - auth-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d authdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    container_name: auth-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - auth-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: auth-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - auth-network
+
+  migrate:
+    image: migrate/migrate
+    container_name: auth-migrate
+    volumes:
+      - ../../migrations:/migrations
+    networks:
+      - auth-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      [
+        "-path",
+        "/migrations",
+        "-database",
+        "postgres://admin:password@postgres:5432/authdb?sslmode=disable",
+        "up",
+      ]
+
+volumes:
+  postgres_data:
+
+networks:
+  auth-network:
+    driver: bridge

@@ -1,0 +1,71 @@
+# =========================
+# Go
+# =========================
+bin/
+dist/
+build/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+coverage.html
+
+# Go workspace / temp
+tmp/
+vendor/
+
+# Dependency files
+go.work
+go.work.sum
+
+# Logs
+*.log
+logs/
+
+# =========================
+# Environment / Secrets
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# IDE / Editor
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Docker
+# =========================
+docker-data/
+postgres_data/
+redis_data/
+rabbitmq_data/
+
+# =========================
+# Test / reports
+# =========================
+*.prof
+*.cov
+*.cover
+*.lcov
+
+# =========================
+# Local scripts / generated
+# =========================
+*.pid
+*.seed
